@@ -1,6 +1,77 @@
+const fs = require("node:fs");
+
+function loeEdetabel() {
+  try {
+    return JSON.parse(fs.readFileSync("edetabel.json", "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return [];
+    }
+
+    throw error;
+  }
+}
+
+function salvestaTulemus(nimi, maksimum, katseid) {
+  const tulemused = loeEdetabel();
+  tulemused.push({ nimi, maksimum, katseid });
+
+  const raskusastmeTulemused = tulemused
+    .filter((tulemus) => tulemus.maksimum === maksimum)
+    .sort((a, b) => a.katseid - b.katseid)
+    .slice(0, 10);
+  const muudTulemused = tulemused.filter(
+    (tulemus) => tulemus.maksimum !== maksimum
+  );
+
+  fs.writeFileSync(
+    "edetabel.json",
+    JSON.stringify([...muudTulemused, ...raskusastmeTulemused], null, 2)
+  );
+}
+
+function kuvaEdetabel(maksimum) {
+  const tulemused = loeEdetabel()
+    .filter((tulemus) => tulemus.maksimum === maksimum)
+    .sort((a, b) => a.katseid - b.katseid)
+    .slice(0, 10);
+
+  console.log("Edetabel (maksimum " + maksimum + "):");
+
+  if (tulemused.length === 0) {
+    console.log("Tulemusi pole veel.");
+    return;
+  }
+
+  console.log("Koht | Mängija | Katsed");
+  console.log("-----|---------|-------");
+  tulemused.forEach((tulemus, index) => {
+    console.log(index + 1 + " | " + tulemus.nimi + " | " + tulemus.katseid);
+  });
+}
+
+let nimi = null;
+
+while (nimi === null) {
+  const sisend = prompt("Sisesta mängija nimi:");
+
+  if (sisend === null) {
+    console.log("Mäng lõpetati.");
+    break;
+  }
+
+  const puhastatudSisend = sisend.trim();
+
+  if (puhastatudSisend.length > 0) {
+    nimi = puhastatudSisend;
+  } else {
+    console.log("Nimi ei tohi olla tühi.");
+  }
+}
+
 let maksimum = null;
 
-while (maksimum === null) {
+while (nimi !== null && maksimum === null) {
   const sisend = prompt("Sisesta maksimaalne arv (positiivne täisarv):");
 
   if (sisend === null) {
@@ -22,7 +93,7 @@ while (maksimum === null) {
   }
 }
 
-if (maksimum !== null) {
+if (nimi !== null && maksimum !== null) {
   const arv = Math.floor(Math.random() * maksimum) + 1;
   const maxKatseid = 5;
   let kasutatudKatseid = 0;
@@ -53,6 +124,7 @@ if (maksimum !== null) {
     if (pakkumine === arv) {
       console.log("Tubli! Arvasid õigesti!");
       console.log("Kasutasid " + kasutatudKatseid + " katset.");
+      salvestaTulemus(nimi, maksimum, kasutatudKatseid);
       break;
     }
 
@@ -70,4 +142,6 @@ if (maksimum !== null) {
       break;
     }
   }
+
+  kuvaEdetabel(maksimum);
 }
