@@ -24,11 +24,31 @@ while (maksimum === null) {
 
 if (maksimum !== null) {
   const arv = Math.floor(Math.random() * maksimum) + 1;
-  const vastus = prompt("Arva ära arv vahemikus 1 kuni " + maksimum + "!");
+  while (true) {
+    const sisend = prompt("Arva ära arv vahemikus 1 kuni " + maksimum + "!");
 
-  if (Number(vastus) === arv) {
-    console.log("Tubli! Arvasid õigesti!");
-  } else {
-    console.log("Vale arv! Õige vastus oli " + arv);
+    if (sisend === null) {
+      console.log("Mäng lõpetati.");
+      break;
+    }
+
+    const puhastatudSisend = sisend.trim();
+    const pakkumine = Number(puhastatudSisend);
+
+    if (
+      !/^\+?\d+$/.test(puhastatudSisend) ||
+      !Number.isSafeInteger(pakkumine) ||
+      pakkumine < 1 ||
+      pakkumine > maksimum
+    ) {
+      console.log("Palun sisesta täisarv vahemikus 1 kuni " + maksimum + ".");
+    } else if (pakkumine === arv) {
+      console.log("Tubli! Arvasid õigesti!");
+      break;
+    } else if (pakkumine < arv) {
+      console.log("Liiga väike!");
+    } else {
+      console.log("Liiga suur!");
+    }
   }
 }
